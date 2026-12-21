@@ -19,6 +19,9 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Make Maven wrapper executable
+        run: chmod +x mvnw
+
       - name: Extract Release Version from Tag
         id: get_version
         run: |
