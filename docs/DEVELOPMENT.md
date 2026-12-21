@@ -194,8 +194,8 @@ Ensure the following repository secrets are configured in GitHub (`Settings -> S
 
 | Secret Name | Description |
 | :--- | :--- |
-| `SONATYPE_CENTRAL_USERNAME` | Sonatype Central Portal User Token Username |
-| `SONATYPE_CENTRAL_PASSWORD` | Sonatype Central Portal User Token Password |
+| `MAVEN_CENTRAL_USERNAME` (oder `SONATYPE_CENTRAL_USERNAME`) | Sonatype Central Portal User Token Username |
+| `MAVEN_CENTRAL_TOKEN` (oder `SONATYPE_CENTRAL_PASSWORD`) | Sonatype Central Portal User Token Password |
 | `MAVEN_GPG_PRIVATE_KEY` | ASCII-armored GPG private key for signing artifacts |
 | `MAVEN_GPG_PASSPHRASE` | Passphrase for the GPG private key |
 
