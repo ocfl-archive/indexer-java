@@ -13,7 +13,6 @@ import java.util.concurrent.*;
 /**
  * Coordinates registered identification and metadata extraction {@link Action} components,
  * manages streaming fan-out across multiple actions using Java Virtual Threads, and unifies results.
- * <p>
  * The dispatcher acts as the central execution engine of the indexer. It supports two primary execution modes:
  * <ul>
  *   <li><b>Streaming Mode ({@link #stream}):</b> Distributes a single {@link InputStream} concurrently to multiple
@@ -21,7 +20,6 @@ import java.util.concurrent.*;
  *   <li><b>File Mode ({@link #doV2}):</b> Dispatches a local file path (or per-action input streams) concurrently
  *       across registered actions.</li>
  * </ul>
- * </p>
  * <p>
  * After executing all actions, {@code ActionDispatcher} resolves competing MIME types using prioritized
  * {@link MimeWeight} rules, selects authoritative PRONOM PUIDs, extracts type/subtype pairs, and handles error tracking.

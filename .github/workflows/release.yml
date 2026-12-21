@@ -1,0 +1,65 @@
+name: Release & Publish to Maven Central
+
+on:
+  push:
+    tags:
+      - '*'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Build & Publish to Maven Central
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract Release Version from Tag
+        id: get_version
+        run: |
+          TAG_NAME="${GITHUB_REF_NAME}"
+          # Entferne führendes 'v' falls vorhanden (z. B. v1.0.0 -> 1.0.0)
+          VERSION="${TAG_NAME#v}"
+          echo "VERSION=${VERSION}" >> $GITHUB_ENV
+          echo "Release version: ${VERSION}"
+
+      - name: Set up Java JDK 21 and Maven Settings
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+          server-id: central
+          server-username: MAVEN_USERNAME
+          server-password: MAVEN_PASSWORD
+          gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          gpg-passphrase: MAVEN_GPG_PASSPHRASE
+
+      - name: Update POM Version to Tag
+        run: |
+          ./mvnw versions:set -DnewVersion=${VERSION} -DgenerateBackupPoms=false
+
+      - name: Publish to Maven Central
+        env:
+          MAVEN_USERNAME: ${{ secrets.SONATYPE_CENTRAL_USERNAME }}
+          MAVEN_PASSWORD: ${{ secrets.SONATYPE_CENTRAL_PASSWORD }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: |
+          ./mvnw --batch-mode clean deploy -P release
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          name: Release ${{ env.VERSION }}
+          generate_release_notes: true
+          files: |
+            target/indexer-${{ env.VERSION }}.jar
+            target/indexer-${{ env.VERSION }}-sources.jar
+            target/indexer-${{ env.VERSION }}-javadoc.jar
+            pom.xml

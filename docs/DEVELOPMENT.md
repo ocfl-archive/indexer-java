@@ -14,6 +14,7 @@ This guide describes how to develop, test, extend, and benchmark the **ObjectSpa
   - [Step 3: Add Unit & Integration Tests](#step-3-add-unit--integration-tests)
 - [Performance & Concurrency Guidelines](#performance--concurrency-guidelines)
 - [Testing Best Practices](#testing-best-practices)
+- [Releasing & Publishing to Maven Central](#releasing--publishing-to-maven-central)
 - [Troubleshooting & Common Pitfalls](#troubleshooting--common-pitfalls)
 
 ---
@@ -180,6 +181,32 @@ class CustomMetadataActionTest {
 - **Mock Streams**: Use `ByteArrayInputStream` to test stream parsing edge cases (empty streams, truncated headers, corrupt magic bytes).
 - **Zero-Byte Streams**: Verify that all actions handle 0-byte input streams gracefully without throwing unhandled exceptions.
 - **Merge Invariants**: When testing `ResultV2.merge()`, verify that candidate arrays (`mimetypes`, `pronoms`), checksum entries, and errors from both instances are preserved.
+
+---
+
+## Releasing & Publishing to Maven Central
+
+The project is configured to automatically publish releases to **Maven Central** (via Sonatype Central Portal) upon pushing a Git tag.
+
+### 1. GitHub Secrets Configuration
+
+Ensure the following repository secrets are configured in GitHub (`Settings -> Secrets and variables -> Actions`):
+
+| Secret Name | Description |
+| :--- | :--- |
+| `SONATYPE_CENTRAL_USERNAME` | Sonatype Central Portal User Token Username |
+| `SONATYPE_CENTRAL_PASSWORD` | Sonatype Central Portal User Token Password |
+| `MAVEN_GPG_PRIVATE_KEY` | ASCII-armored GPG private key for signing artifacts |
+| `MAVEN_GPG_PASSPHRASE` | Passphrase for the GPG private key |
+
+### 2. Publishing via Git Tag
+
+Pushing any tag triggers the `.github/workflows/release.yml` workflow, which sets the POM version to the tag name (stripping leading `v`), builds artifacts, signs them, publishes to Maven Central, and creates a GitHub Release:
+
+```shell
+git tag v1.0.0
+git push origin v1.0.0
+```
 
 ---
 
