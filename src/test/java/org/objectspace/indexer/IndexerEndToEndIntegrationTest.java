@@ -9,6 +9,7 @@ import org.objectspace.indexer.core.ActionDispatcher;
 import org.objectspace.indexer.model.ResultV2;
 
 import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,11 +19,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class IndexerEndToEndIntegrationTest {
 
+    private IndexerConfig loadTestConfig() throws Exception {
+        try (InputStream in = getClass().getResourceAsStream("/indexer.toml")) {
+            assertThat(in).isNotNull();
+            return ConfigLoader.loadToml(in);
+        }
+    }
+
     @Test
     @DisplayName("End-to-End analysis of XML METS file through configured ActionDispatcher")
     void testEndToEndMetsXml(@TempDir Path tempDir) throws Exception {
-        Path tomlPath = Path.of("C:\\daten\\go\\dev\\indexer\\configs\\indexer.toml");
-        IndexerConfig config = ConfigLoader.loadToml(tomlPath);
+        IndexerConfig config = loadTestConfig();
         ActionDispatcher dispatcher = ConfigLoader.createDispatcher(config);
 
         String metsContent = """
@@ -58,8 +65,7 @@ class IndexerEndToEndIntegrationTest {
     @Test
     @DisplayName("End-to-End analysis of plain text file with Checksum and Tika")
     void testEndToEndPlainText() throws Exception {
-        Path tomlPath = Path.of("C:\\daten\\go\\dev\\indexer\\configs\\indexer.toml");
-        IndexerConfig config = ConfigLoader.loadToml(tomlPath);
+        IndexerConfig config = loadTestConfig();
         ActionDispatcher dispatcher = ConfigLoader.createDispatcher(config);
 
         String textContent = "Hello from ObjectSpace Java 25 Indexer Engine!\n";

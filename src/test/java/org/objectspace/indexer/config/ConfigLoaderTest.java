@@ -4,7 +4,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.objectspace.indexer.core.ActionDispatcher;
 
-import java.nio.file.Path;
+import java.io.InputStream;
 import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -14,8 +14,11 @@ class ConfigLoaderTest {
     @Test
     @DisplayName("Should load and parse real Go indexer.toml configuration with 100% compatibility")
     void testLoadRealGoIndexerToml() throws Exception {
-        Path tomlPath = Path.of("C:\\daten\\go\\dev\\indexer\\configs\\indexer.toml");
-        IndexerConfig config = ConfigLoader.loadToml(tomlPath);
+        IndexerConfig config;
+        try (InputStream in = getClass().getResourceAsStream("/indexer.toml")) {
+            assertThat(in).isNotNull();
+            config = ConfigLoader.loadToml(in);
+        }
 
         assertThat(config.getHeaderSize()).isEqualTo(100000L);
         assertThat(config.getHeaderTimeout()).isEqualTo(Duration.ofSeconds(100));
