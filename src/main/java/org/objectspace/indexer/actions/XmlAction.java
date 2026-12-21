@@ -16,7 +16,12 @@ import java.util.*;
 import java.util.regex.Pattern;
 
 /**
- * XmlAction uses fast streaming StAX parsing to match root elements and attribute schemas (e.g. METS, ALTO, MarcXML).
+ * Identifies XML metadata dialects and schemas (e.g. METS, ALTO, MarcXML, Dublin Core)
+ * using high-performance streaming StAX parser inspection.
+ * <p>
+ * Matches root XML element names, namespaces, and attribute patterns without constructing full DOM trees in memory.
+ * External entity resolution (XXE) and DTD processing are safely disabled.
+ * </p>
  */
 public class XmlAction implements Action {
 
@@ -27,10 +32,23 @@ public class XmlAction implements Action {
     private final Map<String, Map<String, Pattern>> compiledPatterns = new LinkedHashMap<>();
     private final int weight;
 
+    /**
+     * Constructs an XmlAction with standard priority weight (10).
+     *
+     * @param name    action identifier name (e.g. "xml")
+     * @param formats map of format identifier name to {@link XmlFormatConfig} rules
+     */
     public XmlAction(String name, Map<String, XmlFormatConfig> formats) {
         this(name, formats, 10);
     }
 
+    /**
+     * Constructs an XmlAction with custom priority weight.
+     *
+     * @param name    action identifier name
+     * @param formats map of format identifier name to {@link XmlFormatConfig} rules
+     * @param weight  execution priority weight
+     */
     public XmlAction(String name, Map<String, XmlFormatConfig> formats, int weight) {
         this.name = (name != null && !name.isBlank()) ? name : "xml";
         this.weight = weight;

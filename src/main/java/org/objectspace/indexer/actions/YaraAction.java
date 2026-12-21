@@ -17,7 +17,11 @@ import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 /**
- * YaraAction executes YARA / YARA-X rule matching over streams and files.
+ * Executes YARA / YARA-X rule pattern matching over streams and files.
+ * <p>
+ * Invokes the YARA executable (e.g. {@code yr scan}) against specified rule files,
+ * capturing matched rule identifiers, namespaces, tags, and string pattern offsets.
+ * </p>
  */
 public class YaraAction implements Action {
 
@@ -80,10 +84,26 @@ public class YaraAction implements Action {
     private final Duration timeout;
     private final int weight;
 
+    /**
+     * Constructs a YaraAction with default timeout (15s) and priority weight (50).
+     *
+     * @param name           action identifier name (e.g. "yarax")
+     * @param yaraExecutable path or name of the YARA executable (e.g. "yr" or "yara")
+     * @param rulesPath      path to the compiled or source YARA rules file
+     */
     public YaraAction(String name, String yaraExecutable, String rulesPath) {
         this(name, yaraExecutable, rulesPath, Duration.ofSeconds(15), 50);
     }
 
+    /**
+     * Constructs a YaraAction with custom timeout and priority weight.
+     *
+     * @param name           action identifier name
+     * @param yaraExecutable path or name of the YARA executable
+     * @param rulesPath      path to the YARA rules file
+     * @param timeout        execution timeout duration
+     * @param weight         execution priority weight
+     */
     public YaraAction(String name, String yaraExecutable, String rulesPath, Duration timeout, int weight) {
         this.name = (name != null && !name.isBlank()) ? name : "yarax";
         this.yaraExecutable = (yaraExecutable != null && !yaraExecutable.isBlank()) ? yaraExecutable : "yr";

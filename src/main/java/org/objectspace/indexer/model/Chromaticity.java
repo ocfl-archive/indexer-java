@@ -3,6 +3,9 @@ package org.objectspace.indexer.model;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * CIE xy chromaticity coordinates describing color quality and white points.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Chromaticity {
     @JsonProperty("x")

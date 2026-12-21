@@ -17,7 +17,11 @@ import java.time.Duration;
 import java.util.*;
 
 /**
- * ClamavAction connects directly to ClamAV Daemon (clamd) via TCP socket using the zINSTREAM protocol.
+ * Connects directly to ClamAV Daemon (clamd) via TCP socket using the {@code zINSTREAM} streaming protocol.
+ * <p>
+ * Streams data chunks prefixed with 4-byte big-endian length headers, terminating with a 4-byte zero frame.
+ * Captures and parses scan verdicts ({@code CLEAN}, {@code VIRUS_FOUND}, or error reports).
+ * </p>
  */
 public class ClamavAction implements Action {
 
@@ -29,10 +33,27 @@ public class ClamavAction implements Action {
     private final Duration timeout;
     private final int weight;
 
+    /**
+     * Constructs a ClamavAction with standard priority weight (100).
+     *
+     * @param name    action identifier name (e.g. "clamav")
+     * @param host    clamd server hostname or IP address (e.g. "127.0.0.1")
+     * @param port    clamd server port (default 3310)
+     * @param timeout network socket connection and read timeout
+     */
     public ClamavAction(String name, String host, int port, Duration timeout) {
         this(name, host, port, timeout, 100);
     }
 
+    /**
+     * Constructs a ClamavAction with custom priority weight.
+     *
+     * @param name    action identifier name
+     * @param host    clamd server hostname or IP address
+     * @param port    clamd server port
+     * @param timeout network socket connection and read timeout
+     * @param weight  execution priority weight
+     */
     public ClamavAction(String name, String host, int port, Duration timeout, int weight) {
         this.name = (name != null && !name.isBlank()) ? name : "clamav";
         this.host = (host != null && !host.isBlank()) ? host : "127.0.0.1";

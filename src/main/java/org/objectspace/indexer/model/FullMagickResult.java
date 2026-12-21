@@ -5,6 +5,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.List;
 
+/**
+ * Aggregated ImageMagick output containing the primary image metadata and all sub-frame geometries.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class FullMagickResult {
     @JsonProperty("magick")

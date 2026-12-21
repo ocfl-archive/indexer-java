@@ -12,6 +12,16 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.*;
 
+/**
+ * Root configuration model for the Indexer application.
+ * <p>
+ * Supports serialization and deserialization across TOML, YAML, and JSON format variants,
+ * with case-insensitive property aliases and Go-style duration parsing.
+ * Contains configuration sections for header probing, MIME relevance ranking, format extractors
+ * (XML, JSON), external analyzers (Siegfried/DROID, Apache Tika, FFprobe, ImageMagick, ClamAV, NSRL, Yara),
+ * custom webhook endpoints, and virtual file mapping paths.
+ * </p>
+ */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class IndexerConfig {
 

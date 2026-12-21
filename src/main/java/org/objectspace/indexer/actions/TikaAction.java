@@ -20,8 +20,12 @@ import java.util.*;
 import java.util.regex.Pattern;
 
 /**
- * TikaAction embeds Apache Tika natively in-process to extract rich metadata and full-text
+ * Embeds Apache Tika natively in-process to extract rich metadata and full-text
  * directly without any external Tika server process or HTTP overhead.
+ * <p>
+ * Extracts document properties, author, title, page counts, image dimensions, audio/video duration,
+ * and text contents up to a configurable length threshold.
+ * </p>
  */
 public class TikaAction implements Action {
 
@@ -36,10 +40,30 @@ public class TikaAction implements Action {
     private final int weight;
     private final Parser parser;
 
+    /**
+     * Constructs a TikaAction with default max text length (100,000 characters) and default weight (50).
+     *
+     * @param name          action identifier name (e.g. "tika")
+     * @param timeout       execution timeout duration
+     * @param regexpMime    optional regular expression matching allowed MIME types
+     * @param regexpMimeNot optional regular expression matching excluded MIME types
+     * @param field         metadata field name to store extracted text content (e.g. "content")
+     */
     public TikaAction(String name, Duration timeout, String regexpMime, String regexpMimeNot, String field) {
         this(name, timeout, regexpMime, regexpMimeNot, field, 100_000, 50);
     }
 
+    /**
+     * Constructs a TikaAction with custom max text length and priority weight.
+     *
+     * @param name            action identifier name
+     * @param timeout         execution timeout duration
+     * @param regexpMime      optional regular expression matching allowed MIME types
+     * @param regexpMimeNot   optional regular expression matching excluded MIME types
+     * @param field           metadata field name to store extracted text content
+     * @param maxStringLength maximum characters of text to extract before truncation
+     * @param weight          execution priority weight
+     */
     public TikaAction(String name, Duration timeout, String regexpMime, String regexpMimeNot, String field, int maxStringLength, int weight) {
         this.name = (name != null && !name.isBlank()) ? name : "tika";
         this.timeout = timeout != null ? timeout : Duration.ofSeconds(10);

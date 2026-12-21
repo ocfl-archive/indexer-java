@@ -7,7 +7,12 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * ProgramChecker provides cross-platform executable discovery and validation using Java NIO.2.
+ * Cross-platform executable discovery and validation utility using Java NIO.2.
+ * <p>
+ * Locates external command-line binaries on the host system, searching direct paths,
+ * system {@code PATH} environment directories, and applying platform-specific executable
+ * file extensions (e.g. {@code .exe}, {@code .cmd}, {@code .bat}) on Windows.
+ * </p>
  */
 public class ProgramChecker {
 

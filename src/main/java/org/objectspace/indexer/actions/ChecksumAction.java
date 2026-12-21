@@ -14,8 +14,12 @@ import java.security.Security;
 import java.util.*;
 
 /**
- * ChecksumAction calculates cryptographic message digests (MD5, SHA-1, SHA-256, SHA-512, SHA-3, BLAKE2b)
+ * Calculates cryptographic message digests (MD5, SHA-1, SHA-256, SHA-512, SHA-3, BLAKE2b)
  * concurrently in a single stream pass.
+ * <p>
+ * Uses standard Java Cryptography Architecture (JCA) providers alongside BouncyCastle for extended
+ * digest algorithms such as BLAKE2b and SHA-3.
+ * </p>
  */
 public class ChecksumAction implements Action {
 
@@ -29,10 +33,23 @@ public class ChecksumAction implements Action {
     private final List<String> algorithms;
     private final int weight;
 
+    /**
+     * Constructs a ChecksumAction with standard priority weight (10).
+     *
+     * @param name       action identifier name (e.g. "checksum")
+     * @param algorithms list of hash algorithm names (e.g. "md5", "sha256", "sha512")
+     */
     public ChecksumAction(String name, List<String> algorithms) {
         this(name, algorithms, 10);
     }
 
+    /**
+     * Constructs a ChecksumAction with custom priority weight.
+     *
+     * @param name       action identifier name
+     * @param algorithms list of hash algorithm names
+     * @param weight     execution priority weight
+     */
     public ChecksumAction(String name, List<String> algorithms, int weight) {
         this.name = (name != null && !name.isBlank()) ? name : "checksum";
         this.algorithms = (algorithms != null && !algorithms.isEmpty()) ? new ArrayList<>(algorithms) : List.of("md5", "sha256", "sha512");

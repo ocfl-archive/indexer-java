@@ -3,6 +3,9 @@ package org.objectspace.indexer.model;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * Root container object produced by ImageMagick {@code identify -format "%[json:]"} command.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class MagickResult {
     @JsonProperty("version")

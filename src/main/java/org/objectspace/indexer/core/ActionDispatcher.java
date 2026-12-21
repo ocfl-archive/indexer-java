@@ -11,8 +11,21 @@ import java.util.*;
 import java.util.concurrent.*;
 
 /**
- * ActionDispatcher coordinates registered identification and metadata extraction actions,
- * manages streaming fan-out across multiple actions using Virtual Threads, and aggregates results.
+ * Coordinates registered identification and metadata extraction {@link Action} components,
+ * manages streaming fan-out across multiple actions using Java Virtual Threads, and unifies results.
+ * <p>
+ * The dispatcher acts as the central execution engine of the indexer. It supports two primary execution modes:
+ * <ul>
+ *   <li><b>Streaming Mode ({@link #stream}):</b> Distributes a single {@link InputStream} concurrently to multiple
+ *       subscriber actions using {@link StreamMultiplexer} and an unbonded Virtual Thread executor.</li>
+ *   <li><b>File Mode ({@link #doV2}):</b> Dispatches a local file path (or per-action input streams) concurrently
+ *       across registered actions.</li>
+ * </ul>
+ * </p>
+ * <p>
+ * After executing all actions, {@code ActionDispatcher} resolves competing MIME types using prioritized
+ * {@link MimeWeight} rules, selects authoritative PRONOM PUIDs, extracts type/subtype pairs, and handles error tracking.
+ * </p>
  */
 public class ActionDispatcher {
 
@@ -21,6 +34,11 @@ public class ActionDispatcher {
     private final List<MimeWeight> mimeRelevance = new ArrayList<>();
     private final Map<String, Action> actions = new ConcurrentHashMap<>();
 
+    /**
+     * Constructs an ActionDispatcher with a collection of MIME relevance scoring rules.
+     *
+     * @param mimeRelevanceRules collection of prioritized {@link MimeWeight} rules (may be null)
+     */
     public ActionDispatcher(Collection<MimeWeight> mimeRelevanceRules) {
         if (mimeRelevanceRules != null) {
             this.mimeRelevance.addAll(mimeRelevanceRules);
@@ -28,6 +46,11 @@ public class ActionDispatcher {
         sortMimeRelevance();
     }
 
+    /**
+     * Constructs an ActionDispatcher with a map of MIME relevance scoring rules.
+     *
+     * @param mimeRelevanceMap map of integer index to {@link MimeWeight} rules (may be null)
+     */
     public ActionDispatcher(Map<Integer, MimeWeight> mimeRelevanceMap) {
         if (mimeRelevanceMap != null) {
             this.mimeRelevance.addAll(mimeRelevanceMap.values());
@@ -35,6 +58,9 @@ public class ActionDispatcher {
         sortMimeRelevance();
     }
 
+    /**
+     * Sorts MIME relevance rules in descending order of weight, with pattern length as tie-breaker.
+     */
     private void sortMimeRelevance() {
         this.mimeRelevance.sort((a, b) -> {
             if (a.weight() == b.weight()) {
@@ -44,24 +70,51 @@ public class ActionDispatcher {
         });
     }
 
+    /**
+     * Registers an {@link Action} into the dispatcher registry.
+     *
+     * @param action the action to register; ignored if null
+     */
     public void registerAction(Action action) {
         if (action != null) {
             actions.put(action.getName(), action);
         }
     }
 
+    /**
+     * Retrieves a registered action by name.
+     *
+     * @param name action identifier name
+     * @return the {@link Action} instance, or {@code null} if not registered
+     */
     public Action getAction(String name) {
         return actions.get(name);
     }
 
+    /**
+     * Returns an unmodifiable map of all registered actions keyed by name.
+     *
+     * @return unmodifiable map of registered actions
+     */
     public Map<String, Action> getActions() {
         return Collections.unmodifiableMap(actions);
     }
 
+    /**
+     * Returns a list of all registered action names.
+     *
+     * @return list of action names
+     */
     public List<String> getActionNames() {
         return new ArrayList<>(actions.keySet());
     }
 
+    /**
+     * Returns a list of registered action names that support the specified {@link ActionCapability}.
+     *
+     * @param cap capability requirement flag
+     * @return list of matching action names
+     */
     public List<String> getActionNamesByCaps(ActionCapability cap) {
         List<String> list = new ArrayList<>();
         for (Map.Entry<String, Action> entry : actions.entrySet()) {
@@ -72,6 +125,11 @@ public class ActionDispatcher {
         return list;
     }
 
+    /**
+     * Sorts a list of action names in ascending order of their priority weights.
+     *
+     * @param actionNames list of action names to sort in-place
+     */
     public void sort(List<String> actionNames) {
         if (actionNames == null) return;
         actionNames.sort(Comparator.comparingInt(name -> {
@@ -81,13 +139,18 @@ public class ActionDispatcher {
     }
 
     /**
-     * Executes actions on an InputStream data stream concurrently using Virtual Threads.
+     * Executes actions on an {@link InputStream} data stream concurrently using Virtual Threads.
+     * <p>
+     * Creates subscriber pipes via {@link StreamMultiplexer}, spawns asynchronous tasks for each target
+     * action, pumps the master stream chunks to all subscribers simultaneously, and merges the resulting
+     * {@link ResultV2} metadata.
+     * </p>
      *
-     * @param sourceStream source data stream
-     * @param stateFiles   optional list of filenames (first is primary filename)
-     * @param actionNames  list of action names to execute
-     * @return unified ResultV2
-     * @throws Exception on critical streaming failure
+     * @param sourceStream the master source data stream; must not be null
+     * @param stateFiles   optional list of file names/paths (the first element is treated as primary filename)
+     * @param actionNames  optional list of action names to execute (defaults to all streaming-capable actions)
+     * @return a unified {@link ResultV2} containing aggregated metadata, identifications, checksums, and size
+     * @throws Exception if an unrecoverable streaming or multiplexer error occurs
      */
     public ResultV2 stream(InputStream sourceStream, List<String> stateFiles, List<String> actionNames) throws Exception {
         String filename = (stateFiles != null && !stateFiles.isEmpty()) ? stateFiles.getFirst() : "";
@@ -185,12 +248,18 @@ public class ActionDispatcher {
 
     /**
      * Executes actions on a local file on disk using Java NIO.2.
+     * <p>
+     * Concurrently launches Virtual Threads for each requested action. Actions supporting streaming
+     * are supplied with fresh file {@link InputStream} instances, while file-based actions receive the direct {@link Path}.
+     * Merged results are enriched with primary MIME type and PRONOM PUID determination.
+     * </p>
      *
-     * @param path        local NIO.2 Path
-     * @param stateFiles  optional list of filenames
-     * @param actionNames list of action names to execute
-     * @return unified ResultV2
-     * @throws Exception on error
+     * @param path        the local file system {@link Path} to analyze; must exist and be readable
+     * @param stateFiles  optional list of file names/paths (the first element is treated as primary filename)
+     * @param actionNames optional list of action names to execute (defaults to all registered actions)
+     * @return a unified {@link ResultV2} containing aggregated metadata, identifications, checksums, and size
+     * @throws FileNotFoundException if the specified file path does not exist
+     * @throws Exception             if an unrecoverable file reading or dispatching error occurs
      */
     public ResultV2 doV2(Path path, List<String> stateFiles, List<String> actionNames) throws Exception {
         if (!Files.exists(path)) {
@@ -254,6 +323,13 @@ public class ActionDispatcher {
         return mergedResult;
     }
 
+    /**
+     * Resolves the primary MIME type and PRONOM PUID from candidate lists using configured MIME relevance rules.
+     * Also splits compound MIME types into primary type and subtype fields.
+     *
+     * @param result      the {@link ResultV2} being populated
+     * @param defaultMime fallback MIME type if no specific MIME was detected
+     */
     private void resolveMimeAndPronom(ResultV2 result, String defaultMime) {
         if (result.getMimetypes().isEmpty() && defaultMime != null && !defaultMime.isBlank()) {
             result.addMimetype(defaultMime);

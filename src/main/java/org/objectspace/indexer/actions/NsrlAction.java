@@ -12,8 +12,11 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * NsrlAction performs NIST NSRL RDS hash lookups to identify known software files,
- * operating systems, products, and manufacturers.
+ * Performs NIST National Software Reference Library (NSRL) Reference Data Set (RDS) hash lookups.
+ * <p>
+ * Identifies known software files, operating system components, commercial products, and manufacturers
+ * by matching calculated SHA-1 hashes against the NSRL dataset.
+ * </p>
  */
 public class NsrlAction implements Action {
 
@@ -21,10 +24,22 @@ public class NsrlAction implements Action {
     private final Map<String, Map<String, Object>> nsrlDatabase = new ConcurrentHashMap<>();
     private final int weight;
 
+    /**
+     * Constructs an NsrlAction with default empty database and weight (100).
+     *
+     * @param name action identifier name (e.g. "nsrl")
+     */
     public NsrlAction(String name) {
         this(name, Collections.emptyMap(), 100);
     }
 
+    /**
+     * Constructs an NsrlAction with pre-populated NSRL RDS entries and custom priority weight.
+     *
+     * @param name    action identifier name
+     * @param entries map of SHA-1 hex strings to metadata attribute maps
+     * @param weight  execution priority weight
+     */
     public NsrlAction(String name, Map<String, Map<String, Object>> entries, int weight) {
         this.name = (name != null && !name.isBlank()) ? name : "nsrl";
         if (entries != null) {
@@ -33,6 +48,12 @@ public class NsrlAction implements Action {
         this.weight = weight;
     }
 
+    /**
+     * Adds an NSRL RDS hash entry to the in-memory lookup table.
+     *
+     * @param sha1Hex  40-character SHA-1 hex string
+     * @param metadata metadata map containing product, OS, and file details
+     */
     public void addEntry(String sha1Hex, Map<String, Object> metadata) {
         if (sha1Hex != null && metadata != null) {
             nsrlDatabase.put(sha1Hex.toLowerCase(Locale.ROOT), metadata);

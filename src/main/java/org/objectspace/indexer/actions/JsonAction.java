@@ -15,7 +15,11 @@ import java.nio.file.Path;
 import java.util.*;
 
 /**
- * JsonAction identifies specific JSON formats and schemas by streaming field tokens using Jackson Streaming API.
+ * Identifies specific JSON document formats and schemas by streaming field tokens using the Jackson Streaming API.
+ * <p>
+ * Matches top-level and nested JSON property names against configured mandatory and optional field sets
+ * defined in {@link JsonFormatConfig}, without needing to deserialize arbitrary JSON trees into memory.
+ * </p>
  */
 public class JsonAction implements Action {
 
@@ -26,10 +30,23 @@ public class JsonAction implements Action {
     private final Map<String, JsonFormatConfig> formats = new LinkedHashMap<>();
     private final int weight;
 
+    /**
+     * Constructs a JsonAction with standard priority weight (10).
+     *
+     * @param name    action identifier name (e.g. "json")
+     * @param formats map of format identifier name to {@link JsonFormatConfig} rules
+     */
     public JsonAction(String name, Map<String, JsonFormatConfig> formats) {
         this(name, formats, 10);
     }
 
+    /**
+     * Constructs a JsonAction with custom priority weight.
+     *
+     * @param name    action identifier name
+     * @param formats map of format identifier name to {@link JsonFormatConfig} rules
+     * @param weight  execution priority weight
+     */
     public JsonAction(String name, Map<String, JsonFormatConfig> formats, int weight) {
         this.name = (name != null && !name.isBlank()) ? name : "json";
         this.weight = weight;

@@ -3,6 +3,9 @@ package org.objectspace.indexer.model;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * Statistical distribution metrics for color channels and overall image pixel intensities.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Statistics {
     @JsonProperty("min")

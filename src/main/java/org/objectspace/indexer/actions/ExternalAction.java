@@ -20,17 +20,33 @@ import java.util.*;
 import java.util.regex.Pattern;
 
 /**
- * ExternalAction invokes external REST HTTP services or webhooks.
+ * Invokes external REST HTTP endpoints or webhook services to perform custom metadata extraction.
+ * <p>
+ * Supports both parameterized GET requests (with path placeholders like {@code [[PATH]]}) and JSON POST
+ * requests with structured JSON request bodies. Merges resulting {@link ResultV2} payloads or records
+ * raw HTTP responses into the metadata map.
+ * </p>
  */
 public class ExternalAction implements Action {
 
     private static final Logger log = LoggerFactory.getLogger(ExternalAction.class);
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
+    /**
+     * Webhook HTTP invocation method.
+     */
     public enum CallType {
+        /** HTTP GET request with path parameter substitution. */
         EACTURL,
+        /** HTTP POST request with JSON payload. */
         EACTJSONPOST;
 
+        /**
+         * Resolves the CallType enum constant from a string identifier.
+         *
+         * @param name string name (e.g. "EACTURL", "EACTJSONPOST", "JSONPOST")
+         * @return matching CallType (defaults to EACTURL)
+         */
         public static CallType fromString(String name) {
             if (name == null || name.isBlank()) return EACTURL;
             return switch (name.trim().toUpperCase(Locale.ROOT)) {
@@ -49,10 +65,30 @@ public class ExternalAction implements Action {
     private final HttpClient httpClient;
     private final int weight;
 
+    /**
+     * Constructs an ExternalAction with default timeout (15s) and priority weight (100).
+     *
+     * @param name         action identifier name
+     * @param url          target webhook URL
+     * @param callType     HTTP method invocation type (GET url or POST json)
+     * @param mimePattern  optional MIME type filter pattern
+     * @param capabilities supported ActionCapability set
+     */
     public ExternalAction(String name, String url, CallType callType, String mimePattern, Set<ActionCapability> capabilities) {
         this(name, url, callType, mimePattern, capabilities, Duration.ofSeconds(15), 100);
     }
 
+    /**
+     * Constructs an ExternalAction with custom timeout and priority weight.
+     *
+     * @param name         action identifier name
+     * @param url          target webhook URL
+     * @param callType     HTTP method invocation type
+     * @param mimePattern  optional MIME type filter pattern
+     * @param capabilities supported ActionCapability set
+     * @param timeout      HTTP connect and request timeout duration
+     * @param weight       execution priority weight
+     */
     public ExternalAction(String name, String url, CallType callType, String mimePattern, Set<ActionCapability> capabilities, Duration timeout, int weight) {
         this.name = (name != null && !name.isBlank()) ? name : "external";
         this.url = (url != null) ? url : "";

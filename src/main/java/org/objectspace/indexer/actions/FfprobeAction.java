@@ -18,7 +18,12 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
 /**
- * FfprobeAction extracts technical audio/video metadata and geometry using ffprobe.
+ * Extracts technical audio/video container, stream, and codec metadata using FFprobe.
+ * <p>
+ * Invokes {@code ffprobe} in JSON output mode, extracting dimensions (width, height),
+ * duration, bitrates, audio channels, and format tags. Supports streaming directly to
+ * stdin via Virtual Threads as well as local file inspection.
+ * </p>
  */
 public class FfprobeAction implements Action {
 
@@ -32,10 +37,27 @@ public class FfprobeAction implements Action {
     private final boolean wsl;
     private final int weight;
 
+    /**
+     * Constructs an FfprobeAction with default priority weight (50).
+     *
+     * @param name        action identifier name (e.g. "ffprobe")
+     * @param ffprobePath path or executable name for ffprobe
+     * @param timeout     maximum process execution timeout
+     * @param wsl         true to execute ffprobe inside Windows Subsystem for Linux (WSL)
+     */
     public FfprobeAction(String name, String ffprobePath, Duration timeout, boolean wsl) {
         this(name, ffprobePath, timeout, wsl, 50);
     }
 
+    /**
+     * Constructs an FfprobeAction with custom priority weight.
+     *
+     * @param name        action identifier name
+     * @param ffprobePath path or executable name for ffprobe
+     * @param timeout     maximum process execution timeout
+     * @param wsl         true to execute ffprobe inside WSL
+     * @param weight      execution priority weight
+     */
     public FfprobeAction(String name, String ffprobePath, Duration timeout, boolean wsl, int weight) {
         this.name = (name != null && !name.isBlank()) ? name : "ffprobe";
         this.ffprobePath = (ffprobePath != null && !ffprobePath.isBlank()) ? ffprobePath : "ffprobe";

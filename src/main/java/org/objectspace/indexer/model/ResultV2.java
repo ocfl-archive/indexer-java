@@ -6,7 +6,12 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.*;
 
 /**
- * ResultV2 represents the unified metadata and format identification output of the indexer.
+ * Unified metadata and format identification output model for the Indexer engine.
+ * <p>
+ * Contains primary and candidate MIME types, PRONOM PUIDs, multi-algorithm cryptographic digests,
+ * geometric image and video dimensions, duration, total byte size, nested action metadata structures,
+ * type/subtype taxonomy classifications, and per-action error logs.
+ * </p>
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class ResultV2 {

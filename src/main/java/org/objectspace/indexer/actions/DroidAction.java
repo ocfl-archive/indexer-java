@@ -33,8 +33,13 @@ import java.nio.file.Path;
 import java.util.*;
 
 /**
- * DroidAction implements PRONOM file format identification directly in Java memory,
- * fully compatible with Siegfried signature maps and PRONOM PUIDs.
+ * Implements PRONOM file format identification directly in Java memory,
+ * fully compatible with Siegfried/DROID signature files and PRONOM PUID taxonomies.
+ * <p>
+ * Evaluates binary file signatures against PRONOM DROID signature definitions (`DROID_SignatureFile_*.xml`),
+ * maps identified PUIDs to authoritative MIME types via custom mappings, and provides fallback identification
+ * via Apache Tika detection when binary signatures are absent.
+ * </p>
  */
 public class DroidAction implements Action {
 
@@ -48,10 +53,27 @@ public class DroidAction implements Action {
     private final Detector fallbackDetector;
     private final MimeTypes tikaMimeTypes;
 
+    /**
+     * Constructs a DroidAction with standard priority weight (10).
+     *
+     * @param name          action identifier name (e.g. "siegfried" or "droid")
+     * @param signatureFile path to the DROID XML signature file
+     * @param mimeMap       custom PUID-to-MIME overrides
+     * @param typeMap       custom PUID-to-(Type, Subtype) overrides
+     */
     public DroidAction(String name, String signatureFile, Map<String, String> mimeMap, Map<String, TypeSubtype> typeMap) {
         this(name, signatureFile, mimeMap, typeMap, 10);
     }
 
+    /**
+     * Constructs a DroidAction with custom priority weight.
+     *
+     * @param name          action identifier name
+     * @param signatureFile path to the DROID XML signature file
+     * @param mimeMap       custom PUID-to-MIME overrides
+     * @param typeMap       custom PUID-to-(Type, Subtype) overrides
+     * @param weight        execution priority weight
+     */
     public DroidAction(String name, String signatureFile, Map<String, String> mimeMap, Map<String, TypeSubtype> typeMap, int weight) {
         this.name = (name != null && !name.isBlank()) ? name : "siegfried";
         this.weight = weight;

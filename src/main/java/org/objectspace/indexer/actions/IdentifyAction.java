@@ -22,7 +22,11 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
 /**
- * IdentifyAction extracts image geometry, color depth, format profiles, and frame details using ImageMagick.
+ * Extracts image geometry, color depth, format profiles, and multi-frame details using ImageMagick identify.
+ * <p>
+ * Invokes {@code magick identify -format "%[json:]"} to capture complete image metadata
+ * including width, height, resolution, colorspace, compression, and EXIF/IPTC properties.
+ * </p>
  */
 public class IdentifyAction implements Action {
 
@@ -38,10 +42,29 @@ public class IdentifyAction implements Action {
     private final Duration timeout;
     private final int weight;
 
+    /**
+     * Constructs an IdentifyAction with default priority weight (50).
+     *
+     * @param name         action identifier name (e.g. "identify")
+     * @param identifyPath path or command string for identify (e.g. "magick identify")
+     * @param convertPath  optional path for convert tool
+     * @param wsl          true to run inside Windows Subsystem for Linux (WSL)
+     * @param timeout      process execution timeout duration
+     */
     public IdentifyAction(String name, String identifyPath, String convertPath, boolean wsl, Duration timeout) {
         this(name, identifyPath, convertPath, wsl, timeout, 50);
     }
 
+    /**
+     * Constructs an IdentifyAction with custom priority weight.
+     *
+     * @param name         action identifier name
+     * @param identifyPath path or command string for identify
+     * @param convertPath  optional path for convert tool
+     * @param wsl          true to run inside WSL
+     * @param timeout      process execution timeout duration
+     * @param weight       execution priority weight
+     */
     public IdentifyAction(String name, String identifyPath, String convertPath, boolean wsl, Duration timeout, int weight) {
         this.name = (name != null && !name.isBlank()) ? name : "identify";
         this.identifyPath = (identifyPath != null && !identifyPath.isBlank()) ? identifyPath : "magick identify";

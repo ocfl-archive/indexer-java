@@ -6,6 +6,13 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Configuration descriptor for matching and identifying structured XML documents and schemas.
+ * <p>
+ * Matches root element tags and attribute sets/namespaces (using exact strings or regular expressions).
+ * When matched, applies the configured MIME type, PRONOM PUID, type, and subtype.
+ * </p>
+ */
 public class XmlFormatConfig {
     @JsonProperty("element")
     @JsonAlias({"Element", "ELEMENT"})

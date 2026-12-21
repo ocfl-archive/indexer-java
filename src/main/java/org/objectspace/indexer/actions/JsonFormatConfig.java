@@ -6,6 +6,13 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Configuration descriptor for matching and identifying structured JSON formats.
+ * <p>
+ * Defines required mandatory fields and threshold counts of optional fields. When a JSON document
+ * contains the matching keys, the configured MIME type, PRONOM PUID, type, and subtype are assigned.
+ * </p>
+ */
 public class JsonFormatConfig {
     @JsonProperty("mandatoryfields")
     @JsonAlias({"MandatoryFields", "mandatoryFields"})

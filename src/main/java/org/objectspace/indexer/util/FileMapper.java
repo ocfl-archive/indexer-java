@@ -9,12 +9,18 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * FileMapper maps virtual or remote file URIs to local Java NIO.2 Paths based on host aliases.
+ * Maps virtual or remote file URIs (e.g. {@code file://archive/data.xml}) to concrete local Java NIO.2 {@link Path}
+ * locations based on configured host alias mount mappings.
  */
 public class FileMapper {
 
     private final Map<String, String> mapping = new LinkedHashMap<>();
 
+    /**
+     * Constructs a FileMapper with host alias to local directory mapping rules.
+     *
+     * @param mapping map where keys are URI host aliases (e.g. "archive") and values are local base directories
+     */
     public FileMapper(Map<String, String> mapping) {
         if (mapping != null) {
             for (Map.Entry<String, String> entry : mapping.entrySet()) {
@@ -26,7 +32,11 @@ public class FileMapper {
     }
 
     /**
-     * Resolves a file URI (e.g. file://archive/folder/data.xml or file:///tmp/test.txt) to a local NIO.2 Path.
+     * Resolves a file URI (e.g. {@code file://archive/folder/data.xml} or {@code file:///tmp/test.txt}) to a local NIO.2 {@link Path}.
+     *
+     * @param uri URI to resolve; must have the "file" scheme
+     * @return normalized local NIO.2 {@link Path}
+     * @throws IllegalArgumentException if the URI scheme is not "file" or if the host alias is unmapped
      */
     public Path mapUriToPath(URI uri) {
         if (uri == null || uri.getScheme() == null || !"file".equalsIgnoreCase(uri.getScheme())) {

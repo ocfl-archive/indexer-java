@@ -3,6 +3,9 @@ package org.objectspace.indexer.model;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * 2D spatial dimensions and offset coordinates (width, height, x, y).
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Geometry {
     @JsonProperty("width")

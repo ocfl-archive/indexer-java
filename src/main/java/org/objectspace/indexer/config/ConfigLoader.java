@@ -15,8 +15,8 @@ import java.nio.file.Path;
 import java.util.*;
 
 /**
- * ConfigLoader loads indexer configurations from Go-compatible TOML/YAML files and
- * initializes the corresponding ActionDispatcher.
+ * Factory and loader utility for parsing indexer configuration files (TOML, YAML, JSON)
+ * and assembling ready-to-run {@link ActionDispatcher} instances with all registered actions.
  */
 public class ConfigLoader {
 
@@ -24,20 +24,52 @@ public class ConfigLoader {
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
             .registerModule(new JavaTimeModule());
 
+    /**
+     * Loads an {@link IndexerConfig} from a TOML configuration file on disk.
+     *
+     * @param path NIO.2 path to the TOML configuration file
+     * @return deserialized {@link IndexerConfig}
+     * @throws Exception if reading or parsing the file fails
+     */
     public static IndexerConfig loadToml(Path path) throws Exception {
         try (InputStream in = Files.newInputStream(path)) {
             return loadToml(in);
         }
     }
 
+    /**
+     * Loads an {@link IndexerConfig} from a TOML input stream.
+     *
+     * @param in input stream containing TOML configuration content
+     * @return deserialized {@link IndexerConfig}
+     * @throws Exception if parsing the stream fails
+     */
     public static IndexerConfig loadToml(InputStream in) throws Exception {
         return TOML_MAPPER.readValue(in, IndexerConfig.class);
     }
 
+    /**
+     * Loads an {@link IndexerConfig} from a TOML text string.
+     *
+     * @param tomlContent raw TOML configuration string
+     * @return deserialized {@link IndexerConfig}
+     * @throws Exception if parsing the TOML text fails
+     */
     public static IndexerConfig loadToml(String tomlContent) throws Exception {
         return TOML_MAPPER.readValue(tomlContent, IndexerConfig.class);
     }
 
+    /**
+     * Creates and configures an {@link ActionDispatcher} based on the supplied {@link IndexerConfig}.
+     * <p>
+     * Initializes and registers MIME relevance rules, multi-digest checksum calculation, XML/JSON format
+     * extractors, DROID/Siegfried PRONOM identifier, Apache Tika, FFprobe media metadata, ImageMagick identify,
+     * ClamAV daemon antivirus scanner, NSRL hash lookup, YARA rules engine, and external webhook/CLI integrations.
+     * </p>
+     *
+     * @param config the populated {@link IndexerConfig}
+     * @return configured and ready-to-use {@link ActionDispatcher}
+     */
     public static ActionDispatcher createDispatcher(IndexerConfig config) {
         IndexerConfig.IndexerSection sec = config.getIndexer() != null ? config.getIndexer() : new IndexerConfig.IndexerSection();
 

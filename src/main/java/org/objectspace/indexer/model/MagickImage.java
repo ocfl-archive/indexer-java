@@ -5,6 +5,10 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.Map;
 
+/**
+ * Detailed image metadata model representing an individual image frame or layer
+ * extracted via ImageMagick identify.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class MagickImage {
     @JsonProperty("name")

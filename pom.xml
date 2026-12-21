@@ -14,7 +14,7 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.release>25</maven.compiler.release>
+        <maven.compiler.release>21</maven.compiler.release>
         <jackson.version>2.18.2</jackson.version>
         <tika.version>2.9.2</tika.version>
         <droid.version>6.5.2</droid.version>
@@ -146,7 +146,7 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
                 <configuration>
-                    <release>25</release>
+                    <release>21</release>
                     <enablePreview>false</enablePreview>
                 </configuration>
             </plugin>
@@ -155,6 +155,6 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.2</version>
             </plugin>
-        </plugins>
+        <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-jar-plugin</artifactId><version>3.4.2</version><configuration><archive><manifestEntries><Automatic-Module-Name>org.objectspace.indexer</Automatic-Module-Name></manifestEntries></archive></configuration></plugin></plugins>
     </build>
 </project>
